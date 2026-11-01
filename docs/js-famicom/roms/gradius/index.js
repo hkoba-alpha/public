@@ -150,7 +150,8 @@ var s = [
 	constructor(t) {
 		this.rank = 0, this.progress = 0, t instanceof e ? (this.laserDraw = t.laserDraw, this.playerPos = t.playerPos, this.score = t.score) : (this.laserDraw = [], this.playerPos = {
 			x: 72,
-			y: 96
+			y: 96,
+			miss: !1
 		}, this.score = t), this.frameChange = [], this.scroll = !1, this.chrRomIndex = 0, this.blockFlags = [], this.bgText = [], this.updateDraw = [];
 		for (let e = 0; e < 32; e++) this.blockFlags.push(Array(13).fill(0)), this.bgText.push(String.fromCharCode(...Array(13).fill(0))), this.bgText.push(String.fromCharCode(...Array(13).fill(0)));
 	}
@@ -1091,7 +1092,7 @@ var g = class {
 					this.spriteItems[1].tileIndex = 199, this.spriteItems[2].tileIndex = 199, this.life.count = 8;
 					break;
 				case 0:
-					this.spriteItems[1].tileIndex = 201, this.spriteItems[2].tileIndex = 201, this.life.count = 1;
+					this.spriteItems[1].tileIndex = 201, this.spriteItems[2].tileIndex = 201, this.life.count = 4;
 					break;
 				default:
 					this.life.timer = 0, t = 1e4;
@@ -1169,7 +1170,7 @@ var g = class {
 		this.spriteItems = e.spriteItems[Math.floor(this.clock / 6) % 4], this.mode === 0 ? (this.sprite.x -= 2, this.sprite.x <= 94 && (this.sprite.y < 128 ? this.mode = 1 : this.mode = 2)) : this.mode === 1 ? (this.sprite.x++, this.sprite.y += 2, (this.sprite.y >= 170 || this.sprite.y > n.playerPos.y) && (this.mode = 3)) : this.mode === 2 ? (this.sprite.x++, this.sprite.y -= 2, (this.sprite.y <= 32 || this.sprite.y < n.playerPos.y) && (this.mode = 3)) : (this.sprite.x += 3, this.sprite.x >= 256 && t.remove(this)), this.sprite.x < 256 && (this.missle.count--, this.missle.count <= 0 && (this.shotMissle(n, t), this.missle.count = this.missle.interval));
 	}
 	onHit(e, t) {
-		this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "small", this.data.count === 0).addPoint(100);
+		t.type !== "player" && (this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "small", this.data.count === 0).addPoint(100));
 	}
 }, b = class extends g {
 	missles = [];
@@ -1266,7 +1267,7 @@ var g = class {
 		this.sprite.y > n.playerPos.y ? (this.spriteItems = e.spriteItems[2], this.sprite.x--, this.move && this.sprite.y--, this.move = !this.move) : this.sprite.y < n.playerPos.y ? (this.spriteItems = e.spriteItems[0], this.sprite.x--, this.move && this.sprite.y++, this.move = !this.move) : (this.spriteItems = e.spriteItems[1], this.sprite.x -= 2, this.move = !0), this.sprite.x <= -8 ? t.remove(this) : (this.missle.count--, this.missle.count <= 0 && (this.shotMissle(n, t), this.missle.count = this.missle.interval));
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal").addPoint(100);
+		t.type !== "player" && e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal").addPoint(100);
 	}
 }, oe = class extends g {
 	startPos;
@@ -1300,7 +1301,7 @@ var g = class {
 		}], this.sprite.x <= -8 ? e.remove(this) : (this.missle.count--, this.missle.count <= 0 && (this.missle.count = this.missle.interval, this.shotMissle(t, e)));
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", this.power).addPoint(100);
+		t.type !== "player" && e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", this.power).addPoint(100);
 	}
 }, se = class extends g {
 	missle;
@@ -1337,7 +1338,7 @@ var g = class {
 		}));
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", (this.spriteItems[0].attributes & 3) == 3).addPoint(100);
+		t.type !== "player" && e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", (this.spriteItems[0].attributes & 3) == 3).addPoint(100);
 	}
 }, ce = class extends g {
 	mode = 1;
@@ -1383,7 +1384,7 @@ var g = class {
 		} else this.sprite.horizontalFlip = this.mode > 0, Math.ceil(this.clock / 6) & 1 ? (this.spriteItems[0].tileIndex = 53, this.spriteItems[1].tileIndex = 55) : (this.spriteItems[0].tileIndex = 57, this.spriteItems[1].tileIndex = 59);
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", (this.spriteItems[0].attributes & 3) == 3).addPoint(100);
+		t.type !== "player" && e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", (this.spriteItems[0].attributes & 3) == 3).addPoint(100);
 	}
 }, le = class e extends g {
 	baseY;
@@ -1455,7 +1456,7 @@ var g = class {
 		}))), this.sprite.x <= -8 ? t.remove(this) : (this.missle.count--, this.missle.count <= 0 && (this.missle.count = this.missle.interval, this.shotMissle(n, t)));
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", this.power).addPoint(100);
+		t.type !== "player" && e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", this.power).addPoint(100);
 	}
 }, ue = class extends g {
 	life;
@@ -1580,7 +1581,7 @@ var g = class {
 		this.missle.count--, this.missle.count <= 0 && (this.shotMissle(n, t), this.missle.count = this.missle.interval), this.spriteItems = e.spriteItems[this.clock >> 2 & 7];
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal").addPoint(100);
+		t.type !== "player" && e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal").addPoint(100);
 	}
 }, fe = class e extends g {
 	static spriteItems = [{
@@ -1669,7 +1670,7 @@ var g = class {
 		return this.clock < 33 ? !1 : super.checkHit(e, t);
 	}
 	onHit(e, t) {
-		e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal").addPoint(100), this.option && this.option.count--;
+		t.type !== "player" && (e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal").addPoint(100), this.option && this.option.count--);
 	}
 }, me = class e extends g {
 	missle;
@@ -1714,7 +1715,7 @@ var g = class {
 		this.spriteItems[0].tileIndex = Math.abs(i), this.spriteItems[1].tileIndex = Math.abs(i) + 2, this.sprite.horizontalFlip = i < 0;
 	}
 	onHit(e, t) {
-		this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "small", this.data.count <= 0).addPoint(100);
+		t.type !== "player" && (this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "small", this.data.count <= 0).addPoint(100));
 	}
 }, he = class e extends g {
 	static spriteItems = [
@@ -1786,7 +1787,7 @@ var g = class {
 		this.sprite.y = this.baseY + Math.round(Math.sin((this.sprite.x - 42) % 68 / 68 * Math.PI) * this.ay), this.missle.count--, this.missle.count <= 0 && (this.shotMissle(n, t), this.missle.count = this.missle.interval), this.spriteItems = e.spriteItems[Math.floor(this.clock / 6) % 4];
 	}
 	onHit(e, t) {
-		this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "small", this.data.count <= 0).addPoint(100);
+		t.type !== "player" && (this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "small", this.data.count <= 0).addPoint(100));
 	}
 }, S = class e extends g {
 	static spriteItems = [
@@ -2620,7 +2621,7 @@ var g = class {
 		this.spriteItems = e.spriteItem[r], this.missle.count--, this.missle.count <= 0 && (this.shotMissle(n, t), this.missle.count = this.missle.interval);
 	}
 	onHit(e, t) {
-		this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", this.data.count === 0).addPoint(100);
+		t.type !== "player" && (this.data.count--, e.remove(this).addBomb(this.sprite.x, this.sprite.y, "normal", this.data.count === 0).addPoint(100));
 	}
 }, be = class extends g {
 	dir;
@@ -3412,7 +3413,7 @@ var g = class {
 			e.remove(this);
 			return;
 		}
-		if (this.spriteItems.length < 2) {
+		if (this.spriteItems.length < 2 && !t.playerPos.miss) {
 			let n = t.playerPos.x < this.sprite.x && t.playerPos.x + 16 > this.sprite.x && t.playerPos.y < this.sprite.y && t.playerPos.y + 16 > this.sprite.y;
 			this.type === "+1up" ? t.score.score % 2e3 >= 1e3 && (n = !1) : this.type === "-1up" && t.score.score % 2e3 < 1e3 && (n = !1), n && (this.spriteItems = [{
 				dx: -8,
@@ -4211,7 +4212,8 @@ var g = class {
 			let e = this.event.stepFrame(n.ppu, this.player, this.enemy), i = this.player.stepFrame(this.event.context, a, this.spriteGroup);
 			this.event.context.playerPos = {
 				x: this.player.sprite.x,
-				y: this.player.sprite.y
+				y: this.player.sprite.y,
+				miss: this.player.missCount > 0
 			};
 			let o = i[i.length - 1];
 			this.cupsule.stepFrame(this.event.context, o, (e) => {
@@ -4527,7 +4529,7 @@ var g = class {
 		if (this.startCount > 0) {
 			if (this.startCount & 7 || t.ppu.getNameTable(0).print(13, 22, a(z, this.startCount & 8 ? "        " : "1 PLAYER")), this.startCount--, this.startCount === 0) {
 				let n = 3, i = 1;
-				r.isDown(e.B) ? i = 99 : r.isDown(e.A) && (n = 50), t.moveMode(new ke({
+				r.isDown(e.B) && (i = 99), r.isDown(e.A) && (n = 50), t.moveMode(new ke({
 					score: 0,
 					hiScore: this.hiScore,
 					restPlayer: n,
