@@ -837,7 +837,7 @@ var k = {
 	SLEEP: 4
 }, de = [
 	{
-		name: "じゃんく",
+		name: "ジャンク",
 		offset: 8,
 		palette: [
 			0,
@@ -859,7 +859,7 @@ var k = {
 		]
 	},
 	{
-		name: "ふらっか",
+		name: "フラッカ",
 		offset: 400,
 		palette: [
 			0,
@@ -881,7 +881,7 @@ var k = {
 		]
 	},
 	{
-		name: "すとーか",
+		name: "ストーカ",
 		offset: 792,
 		palette: [
 			0,
@@ -903,7 +903,7 @@ var k = {
 		]
 	},
 	{
-		name: "しゅーた",
+		name: "シュータ",
 		offset: 1184,
 		palette: [
 			0,
@@ -969,7 +969,7 @@ var k = {
 		]
 	},
 	{
-		name: "くれおぱとら",
+		name: "クレオパトラ",
 		offset: 2360,
 		palette: [
 			22,
@@ -991,7 +991,7 @@ var k = {
 		]
 	},
 	{
-		name: "くらっしゃ",
+		name: "クラッシャ",
 		offset: 2752,
 		palette: [
 			21,
@@ -1035,7 +1035,7 @@ var k = {
 		]
 	},
 	{
-		name: "ちぇいさ",
+		name: "チェイサ",
 		offset: 3536,
 		palette: [
 			18,
@@ -1079,7 +1079,7 @@ var k = {
 		]
 	},
 	{
-		name: "さらまんど",
+		name: "サラマンド",
 		offset: 4320,
 		palette: [
 			24,
@@ -1101,7 +1101,7 @@ var k = {
 		]
 	},
 	{
-		name: "のーずあい",
+		name: "ノーズアイ",
 		offset: 4712,
 		palette: [
 			53,
@@ -1167,7 +1167,7 @@ var k = {
 		]
 	},
 	{
-		name: "ぱーすとのう",
+		name: "バーストのう",
 		offset: 5888,
 		palette: [
 			22,
@@ -1233,7 +1233,7 @@ var k = {
 		]
 	},
 	{
-		name: "さんふらん",
+		name: "サンフラン",
 		offset: 7064,
 		palette: [
 			41,
@@ -1255,7 +1255,7 @@ var k = {
 		]
 	},
 	{
-		name: "ゆりげーる",
+		name: "ユリゲール",
 		offset: 7456,
 		palette: [
 			58,
@@ -1277,7 +1277,7 @@ var k = {
 		]
 	},
 	{
-		name: "すりーぱ",
+		name: "スリーパ",
 		offset: 7848,
 		palette: [
 			33,
@@ -1299,7 +1299,7 @@ var k = {
 		]
 	},
 	{
-		name: "どな",
+		name: "ドナ",
 		offset: 8240,
 		palette: [
 			39,
@@ -1343,7 +1343,7 @@ var k = {
 		]
 	},
 	{
-		name: "ばたりあん",
+		name: "バタリアン",
 		offset: 9024,
 		palette: [
 			42,
@@ -1365,7 +1365,7 @@ var k = {
 		]
 	},
 	{
-		name: "えるみねーた",
+		name: "エルミネータ",
 		offset: 9416,
 		palette: [
 			7,
@@ -1387,7 +1387,7 @@ var k = {
 		]
 	},
 	{
-		name: "リーダー",
+		name: "イルカ",
 		offset: 10192,
 		palette: [
 			48,
@@ -1398,7 +1398,26 @@ var k = {
 			10,
 			1e3,
 			100,
-			50,
+			60,
+			0,
+			0,
+			10,
+			0
+		]
+	},
+	{
+		name: "シャチ",
+		offset: 10192,
+		palette: [
+			48,
+			29,
+			45
+		],
+		status: [
+			10,
+			500,
+			150,
+			30,
 			0,
 			0,
 			10,
@@ -2233,7 +2252,7 @@ var k = {
 				e--;
 			}
 			return t;
-		}, u = (e) => (t) => (e.base.hp <= 0 && (e.state = c.DEAD, e.base.state = c.DEAD, this.addMessage(e.base.name + "は　しにました。"), this.drawPlayers(t, [])), !1);
+		}, u = (e) => (t) => (e.base.hp <= 0 && (e.state = c.DEAD, e.base.state = c.DEAD, this.addMessage(e.base.name + "は　しにました。"), this.drawPlayers(t, []), this.addWait(30)), !1);
 		if (n > 0 && t.status.hp < t.status.maxHP / 4 && Math.random() < n) {
 			this.addFlush(O(e), E, t.name + "は　${medecine.0}を　つかった。"), this.addFlush(O(e), S, t.name + "は　かいふくした。").addWait(30), t.status.hp = t.status.maxHP;
 			return;
@@ -2561,7 +2580,8 @@ function P(e, t) {
 			y: n.chara.y,
 			...he[n.chara.chara],
 			area: n.chara.area,
-			dir: n.chara.dir || 0
+			dir: n.chara.dir || 0,
+			telepathyLevel: n.chara.telepathyLevel
 		};
 		n.action.talk && (r.talk = (e) => N(n.action.talk, t.data)(e)), n.action.telepathy && (r.telepathy = (e) => N(n.action.telepathy, t.data)(e)), e.addNpcData(r);
 	}
@@ -2909,7 +2929,8 @@ function V(e) {
 				y: 6,
 				width: 8,
 				height: 4
-			}
+			},
+			close: !0
 		},
 		next: {
 			0: {
@@ -3437,6 +3458,10 @@ var G = class {
 		let a = e.getNpcData(n, r);
 		if (a && a.data.telepathy) {
 			let e = a.data.telepathy;
+			if (a.data.telepathyLevel && a.data.telepathyLevel > l.espLevel.telepathy) {
+				if (!a.data.talk) return !1;
+				e = a.data.talk;
+			}
 			return this.manager.setTargetNpc(a.data), this.manager.entryProcess((t, n, r) => e(this.manager)), !0;
 		}
 		return !1;
@@ -5230,24 +5255,28 @@ var Ye = {
 							type: "message",
 							message: ["いらっしゃい", "まち　から　しいれた　ぶき　が、　ありますよ。"]
 						},
-						V({ list: [
-							{
-								type: "weapon",
-								id: 0
-							},
-							{
-								type: "weapon",
-								id: 1
-							},
-							{
-								type: "weapon",
-								id: 2
-							},
-							{
-								type: "weapon",
-								id: 3
-							}
-						] }),
+						{
+							type: "loop",
+							condition: (e) => e.getValue() >= 0,
+							action: V({ list: [
+								{
+									type: "weapon",
+									id: 0
+								},
+								{
+									type: "weapon",
+									id: 1
+								},
+								{
+									type: "weapon",
+									id: 2
+								},
+								{
+									type: "weapon",
+									id: 3
+								}
+							] })
+						},
 						{
 							type: "message",
 							message: "また　どうぞ"
@@ -5274,24 +5303,28 @@ var Ye = {
 							type: "message",
 							message: ["いらっしゃい", "まち　から　しいれた　ぼうぐ　が、　ありますよ。"]
 						},
-						V({ list: [
-							{
-								type: "guard",
-								id: 0
-							},
-							{
-								type: "guard",
-								id: 1
-							},
-							{
-								type: "guard",
-								id: 2
-							},
-							{
-								type: "guard",
-								id: 3
-							}
-						] }),
+						{
+							type: "loop",
+							condition: (e) => e.getValue() >= 0,
+							action: V({ list: [
+								{
+									type: "guard",
+									id: 0
+								},
+								{
+									type: "guard",
+									id: 1
+								},
+								{
+									type: "guard",
+									id: 2
+								},
+								{
+									type: "guard",
+									id: 3
+								}
+							] })
+						},
 						{
 							type: "message",
 							message: "また　どうぞ"
@@ -5651,13 +5684,17 @@ var Xe = "33333333663333333333333333000001\n34444443663444444444444443000000\n34
 							type: "message",
 							message: ["どうぐやへ　ようこそ。"]
 						},
-						V({ list: [{
-							type: "item",
-							id: 0
-						}, {
-							type: "item",
-							id: 1
-						}] }),
+						{
+							type: "loop",
+							condition: (e) => e.getValue() >= 0,
+							action: V({ list: [{
+								type: "item",
+								id: 0
+							}, {
+								type: "item",
+								id: 1
+							}] })
+						},
 						{
 							type: "message",
 							message: "また　どうぞ"
@@ -6966,7 +7003,7 @@ var bt = "33333333333310115010000000000010\n33333333333311105000000000000001\n3A
 		"ちかをくぐっていくと、そとのせかいにでる。",
 		"そこはうちゅうだ！！"
 	],
-	["おれは、そとへいちどいったことがある。", "そこで　いるかに　あったんだ！"]
+	["おれは、そとへいちどいったことがある。", "そこで　イルカに　あったんだ！"]
 ], Ct = {
 	0: [
 		2,
@@ -7532,24 +7569,28 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 							type: "message",
 							message: "いらっしゃいませ。ぶきは　いりませんか？"
 						},
-						V({ list: [
-							{
-								type: "weapon",
-								id: 2
-							},
-							{
-								type: "weapon",
-								id: 3
-							},
-							{
-								type: "weapon",
-								id: 4
-							},
-							{
-								type: "weapon",
-								id: 5
-							}
-						] }),
+						{
+							type: "loop",
+							condition: (e) => e.getValue() >= 0,
+							action: V({ list: [
+								{
+									type: "weapon",
+									id: 2
+								},
+								{
+									type: "weapon",
+									id: 3
+								},
+								{
+									type: "weapon",
+									id: 4
+								},
+								{
+									type: "weapon",
+									id: 5
+								}
+							] })
+						},
 						{
 							type: "message",
 							message: ["ここでぶきを　うっているのは、", "ないしょですよ。またどうぞ。"]
@@ -7582,20 +7623,24 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 							type: "message",
 							message: "いらっしゃいませ。ぼうぐは　いりませんか？"
 						},
-						V({ list: [
-							{
-								type: "guard",
-								id: 3
-							},
-							{
-								type: "guard",
-								id: 4
-							},
-							{
-								type: "guard",
-								id: 5
-							}
-						] }),
+						{
+							type: "loop",
+							condition: (e) => e.getValue() >= 0,
+							action: V({ list: [
+								{
+									type: "guard",
+									id: 3
+								},
+								{
+									type: "guard",
+									id: 4
+								},
+								{
+									type: "guard",
+									id: 5
+								}
+							] })
+						},
 						{
 							type: "message",
 							message: "きっと、きっとまたきてくださいね。またどうぞ"
@@ -10006,9 +10051,9 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 				telepathy: {
 					type: "message",
 					message: [
-						"いるかぞくは、サイキックとの　きょうぞんを、",
+						"イルカぞくは、サイキックとの　きょうぞんを、",
 						"かんがえている。",
-						"しゃちぞくは、きょうぞんを　かんがえていない",
+						"シャチぞくは、きょうぞんを　かんがえていない",
 						"みたいだ。"
 					]
 				}
@@ -10033,7 +10078,7 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 				},
 				telepathy: {
 					type: "message",
-					message: ["いるかぞくも、しゃちぞくも、いでんしそうさで", "つくられた、ちてきせいめいたいだ。"]
+					message: ["イルカぞくも、シャチぞくも、いでんしそうさで", "つくられた、ちてきせいめいたいだ。"]
 				}
 			}
 		},
@@ -10048,7 +10093,8 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 					x2: 5,
 					y1: 4,
 					y2: 9
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10124,10 +10170,10 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 									proc: (e) => (e.getEvent().execEvent({
 										type: "fight",
 										value: { enemy: [
-											-1,
 											25,
-											-1,
-											-1
+											25,
+											26,
+											26
 										] }
 									}), e.getEvent().getField().removeWindow(), e.allCancel(), e.getEvent().execEvent({
 										type: "action",
@@ -10231,7 +10277,8 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 					x2: 9,
 					y1: 2,
 					y2: 5
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10261,7 +10308,8 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 					x2: 9,
 					y1: 8,
 					y2: 11
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10290,7 +10338,8 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 					x2: 13,
 					y1: 4,
 					y2: 9
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10299,7 +10348,7 @@ var Cn = "4411441144114411\n1441144114411441\n1140014455441004\n4110011455144004
 				},
 				telepathy: {
 					type: "message",
-					message: ["いでんしそうさで　えらばれたのが　われわれだ。", "いるかぞくより　われわれのほうが　まさっている。"]
+					message: ["いでんしそうさで　えらばれたのが　われわれだ。", "イルカぞくより　われわれのほうが　まさっている。"]
 				}
 			}
 		}
@@ -10407,7 +10456,7 @@ var En = "1121111111111211\n1211111111111121\n2100001221000012\n1100001221000011
 					type: "message",
 					message: [
 						"２つのしゅぞくがあり、",
-						"いるかぞくとしゃちぞくがいる。",
+						"イルカぞくとシャチぞくがいる。",
 						"やつらは、たがいにあらそっている！"
 					]
 				}
@@ -10424,7 +10473,8 @@ var En = "1121111111111211\n1211111111111121\n2100001221000012\n1100001221000011
 					x2: 5,
 					y1: 2,
 					y2: 5
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10467,7 +10517,8 @@ var En = "1121111111111211\n1211111111111121\n2100001221000012\n1100001221000011
 					x2: 5,
 					y1: 10,
 					y2: 13
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10495,7 +10546,8 @@ var En = "1121111111111211\n1211111111111121\n2100001221000012\n1100001221000011
 					x2: 13,
 					y1: 2,
 					y2: 5
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
@@ -10525,7 +10577,8 @@ var En = "1121111111111211\n1211111111111121\n2100001221000012\n1100001221000011
 					x2: 13,
 					y1: 10,
 					y2: 13
-				}
+				},
+				telepathyLevel: 5
 			},
 			action: {
 				talk: {
