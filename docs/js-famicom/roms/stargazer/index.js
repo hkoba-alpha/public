@@ -126,17 +126,17 @@ var d = {
 		{
 			name: "map01",
 			x: 13,
-			y: 5
+			y: 0
 		},
 		{
 			name: "map01",
 			x: 13,
-			y: 5
+			y: 0
 		},
 		{
 			name: "map01",
 			x: 13,
-			y: 5
+			y: 0
 		}
 	],
 	temp: {}
@@ -783,7 +783,7 @@ function b(e) {
 		if (i < e.level) break;
 		r.espList.push(e.id);
 	}
-	return r.maxHP += n.hpNext * r.level + r.level * (r.level - 1) * 10, r.maxHP > 9999 && (r.maxHP = 9999), r.maxMP += n.mpNext * r.level + r.level * (r.level - 1) * 10, r.def += r.level, r.agi += r.level * 2, r.prof = r.level * 2, r;
+	return r.maxHP += n.hpNext * r.level + r.level * (r.level - 1) * 10, r.maxHP > 9999 && (r.maxHP = 9999), r.maxMP += n.mpNext * r.level + r.level * (r.level - 1) * 10, r.def += r.level, r.agi += r.level * 2, r.prof += r.level * 2, r;
 }
 var x = [];
 async function ne(e) {
@@ -834,7 +834,7 @@ var k = {
 	NORMAL: 0,
 	DEFENCE: 1,
 	SPIRIT: 2,
-	SLEEP: 3
+	SLEEP: 4
 }, de = [
 	{
 		name: "じゃんく",
@@ -1397,17 +1397,15 @@ var k = {
 		status: [
 			10,
 			1e3,
-			63,
-			25,
+			100,
+			50,
 			0,
-			22,
+			0,
 			10,
 			0
 		]
 	}
-];
-console.log(de);
-var fe = [
+], fe = [
 	63,
 	34,
 	48,
@@ -1544,26 +1542,32 @@ var fe = [
 			y: 240
 		});
 		e.ppu.getPalette().writeBytes(0, new Uint8Array(this.palette)), e.ppu.getPatternTable(0).writeBytes(0, t.fightMem);
+		let i = [
+			0,
+			384,
+			1152,
+			768
+		];
 		for (let n = 0; n < 4; n++) {
-			let r = n * 384;
+			let r = i[n];
 			this.statusList[n].level >= 7 && (r += 1536, this.statusList[n].level >= 14 && (r += 1536)), e.ppu.getPatternTable(0).writeBytes(512 + n * 384, t.eneMem.subarray(r, r + 384));
 		}
-		let i = 0;
+		let a = 0;
 		for (let n = 0; n < 4; n++) {
 			let r = this.enemyList[n];
 			if (r) {
-				let a = n >> 1;
-				if (!(i & 1 << a)) {
-					i |= 1 << a;
+				let i = n >> 1;
+				if (!(a & 1 << i)) {
+					a |= 1 << i;
 					let n = 4608 + r.offset;
-					e.ppu.getPatternTable(0).writeBytes(2048 + a * 384, t.eneMem.subarray(n, n + 384));
+					e.ppu.getPatternTable(0).writeBytes(2048 + i * 384, t.eneMem.subarray(n, n + 384));
 				}
-				this.drawChara(e.ppu, 4 + n * 6, 2, 128 + a * 24, 2 + a);
+				this.drawChara(e.ppu, 4 + n * 6, 2, 128 + i * 24, 2 + i);
 			} else this.drawChara(e.ppu, 4 + n * 6, 2, 0, 0);
 		}
 		this.drawPlayers(e.ppu, []);
-		let a = this.enemyList[1].name;
-		this.enemyList[2] && a !== this.enemyList[2].name && (a += " と " + this.enemyList[2].name), this.addMessage([a + "　に", "とつぜん　であった。"]), this.clearMessageArea(e.ppu), this.drawMessage(e.ppu), e.setHBlankListener((e, t) => {
+		let o = this.enemyList[1].name;
+		this.enemyList[2] && o !== this.enemyList[2].name && (o += " と " + this.enemyList[2].name), this.addMessage([o + "　に", "とつぜん　であった。"]), this.clearMessageArea(e.ppu), this.drawMessage(e.ppu), e.setHBlankListener((e, t) => {
 			e === 71 ? t.setControllData({ bgPatternTableIndex: 1 }) : e === 175 && t.setControllData({ bgPatternTableIndex: 0 });
 		}), this.drawCommand(e.ppu), e.getPad(0).isPush(255);
 	}
@@ -1876,7 +1880,7 @@ var fe = [
 			let e = [];
 			for (let t of this.turnList) {
 				if (t.type === "enemy") break;
-				this.statusList[t.index].temp.state !== k.SLEEP && (this.statusList[t.index].state === c.HEALTHY || this.statusList[t.index].state === c.SICK) && e.push(t.index);
+				this.statusList[t.index].temp.state & k.SLEEP || (this.statusList[t.index].state === c.HEALTHY || this.statusList[t.index].state === c.SICK) && e.push(t.index);
 			}
 			e.sort(), this.command.player = {
 				index: 0,
@@ -1921,7 +1925,7 @@ var fe = [
 		if (this.command.player || this.makePlayerSelectCommand(e), this.command.player) {
 			if (this.command.player.players.length === 0) {
 				let t = this.statusList[this.turnList[0].index];
-				t.temp.state === k.SLEEP ? Math.random() < .5 ? (this.command.player.players = [this.turnList[0].index], this.applyPlayerCommand(e)) : (this.command.player = void 0, this.addMessage(t.base.name + "は、めをさました！"), this.command.wait = !0) : t.base.state === c.UNCONSCIOUS ? Math.random() < .1 ? (this.command.player.players = [this.turnList[0].index], this.applyPlayerCommand(e)) : (this.command.player = void 0, this.addMessage(t.base.name + "は、きがついた！"), this.command.wait = !0) : this.turnList.splice(0, 1);
+				t.temp.state & k.SLEEP ? (this.clearMessage(), Math.random() < .5 ? (this.command.player.players = [this.turnList[0].index], this.applyPlayerCommand(e)) : (this.command.player = void 0, t.temp.state &= ~k.SLEEP, this.addMessage(t.base.name + "は、めをさました！"), this.command.wait = !0)) : t.base.state === c.UNCONSCIOUS ? (this.clearMessage(), Math.random() < .1 ? (this.command.player.players = [this.turnList[0].index], this.applyPlayerCommand(e)) : (this.command.player = void 0, t.base.state = c.HEALTHY, t.state = c.HEALTHY, this.addMessage(t.base.name + "は、きがついた！"), this.command.wait = !0)) : this.turnList.splice(0, 1);
 				return;
 			}
 			let n = this.selectPlayerCommand(e, t);
@@ -1958,7 +1962,7 @@ var fe = [
 		let i = this.command.player.players[this.command.player.index], a = -1, o = -1, s = 0;
 		this.command.submenu && (this.command.esp ? (a = this.statusList[i].espList[this.command.submenu.index] - 1, l.players[i].mp -= this.command.esp.level * this.command.esp.cost, s = this.command.esp.level) : l.medicineList = l.medicineList.filter((e, t) => !(t === this.command.submenu.index && (o = e.id, e.count--, e.count <= 0)))), console.log(r, t, a, o);
 		let u = this.turnList.findIndex((e) => e.index === i);
-		if (u >= 0 && this.turnList.splice(u, 1), this.command.player = void 0, this.command.submenu = void 0, this.command.enemy = void 0, this.command.party = void 0, this.command.esp = void 0, this.clearMessage(), this.statusList[i].temp.state === k.SLEEP) {
+		if (u >= 0 && this.turnList.splice(u, 1), this.command.player = void 0, this.command.submenu = void 0, this.command.enemy = void 0, this.command.party = void 0, this.command.esp = void 0, this.clearMessage(), this.statusList[i].temp.state & k.SLEEP) {
 			this.addMessage(this.statusList[i].base.name + "は、ねむっている。"), this.addWait(30);
 			return;
 		} else if (this.statusList[i].base.state === c.UNCONSCIOUS) {
@@ -1986,7 +1990,7 @@ var fe = [
 				case 0:
 					{
 						let t = [this.statusList[r].base.name, "からだじゅうの　ちからがよみがえってきた。"];
-						i === r ? t[0] += "は " + e + "を　のむと" : t[1] += "に " + e + "を　のませると", this.addRunner((e) => this.drawPlayers(e, [r])).addFlush(D(r), S, t).addRunner((e) => (this.statusList[r].base.hp = this.statusList[r].maxHP, this.drawPlayers(e, [r]))).addWait(30), n = !1;
+						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addRunner((e) => this.drawPlayers(e, [r])).addFlush(D(r), S, t).addRunner((e) => (this.statusList[r].base.hp = this.statusList[r].maxHP, this.drawPlayers(e, [r]))).addWait(30), n = !1;
 					}
 					break;
 				case 1:
@@ -2021,25 +2025,25 @@ var fe = [
 				case 6:
 					{
 						let t = [this.statusList[r].base.name, "サイコ力が　よみがえってきた。"];
-						i === r ? t[0] += "は " + e + "を　のむと" : t[1] += "に " + e + "を　のませると", this.addFlush(D(r), S, t).addWait(30), this.statusList[r].base.mp = this.statusList[r].maxMP, n = !1;
+						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addFlush(D(r), S, t).addWait(30), this.statusList[r].base.mp = this.statusList[r].maxMP, n = !1;
 					}
 					break;
 				case 7:
 					{
 						let t = [this.statusList[r].base.name, "からだじゅうに　さむけがおそった。"];
-						i === r ? t[0] += "は " + e + "を　のむと" : t[1] += "に " + e + "を　のませると", this.addFlush(D(r), w, t).addWait(30), this.statusList[r].state = c.SICK, this.statusList[r].base.state = c.SICK;
+						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addFlush(D(r), w, t).addWait(30), this.statusList[r].state = c.SICK, this.statusList[r].base.state = c.SICK;
 					}
 					break;
 				case 8:
 					{
 						let t = [this.statusList[r].base.name, "からだのつかれがとれようだ。"];
-						i === r ? t[0] += "は " + e + "を　のむと" : t[1] += "に " + e + "を　のませると", this.addRunner((e) => this.drawPlayers(e, [r])).addFlush(D(r), S, t).addRunner((e) => (this.statusList[r].base.hp = Math.min(this.statusList[r].maxHP, this.statusList[r].base.hp + 200), this.drawPlayers(e, [r]))).addWait(30), n = !1;
+						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addRunner((e) => this.drawPlayers(e, [r])).addFlush(D(r), S, t).addRunner((e) => (this.statusList[r].base.hp = Math.min(this.statusList[r].maxHP, this.statusList[r].base.hp + 200), this.drawPlayers(e, [r]))).addWait(30), n = !1;
 					}
 					break;
 				case 9:
 					{
 						let t = [this.statusList[r].base.name, "こころがおちついてきた。"];
-						i === r ? t[0] += "は " + e + "を　のむと" : t[1] += "に " + e + "を　のませると", this.addFlush(D(r), S, t).addWait(30), this.statusList[r].base.mp = Math.min(this.statusList[r].maxMP, this.statusList[r].base.mp + 100), n = !1;
+						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addFlush(D(r), S, t).addWait(30), this.statusList[r].base.mp = Math.min(this.statusList[r].maxMP, this.statusList[r].base.mp + 100), n = !1;
 					}
 					break;
 			}
@@ -2057,10 +2061,10 @@ var fe = [
 			if (e.base.weapon >= 0) {
 				let t = _[e.base.weapon];
 				r = 0;
-				let i = n.status.def, a = t.attack;
+				let i = n.status.def * 2, a = t.attack;
 				for (let n = 0; n < t.rate; n++) {
 					let t = Math.max(0, (a + e.prof * Math.random() - i) / 100);
-					a *= 1.2, r += t;
+					i *= .9, r += t;
 				}
 				r = Math.floor(r);
 			}
@@ -2077,13 +2081,13 @@ var fe = [
 				case 8:
 					if (e.status.type === 2 || e.status.type === 4) this.addFlush(O(t), T, [e.name + "は、まわりの　くうきが　なくなったが、", "へいきで　そこにいた。"]).addWait(30);
 					else if (e.status.hp > 4 * s) {
-						let n = Math.floor(s * 4 - 1) + s * 4 - 1;
+						let n = Math.floor(Math.random() * s * 4) + s * 4 - 1;
 						this.addFlush(O(t), C, [e.name + "は、まわりの　くうきが　なくなり、", n + "　の　ダメージを　うけた。"]).addWait(30), e.status.hp -= n, e.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t));
 					} else e.stateFlag = A.UNCONSCIOUS, this.addFlush(O(t), w, [e.name + "は、まわりの　くうきが　なくなり、", "きぜつした。"]).addWait(30);
 					break;
 				case 9:
 					if (e.status.hp >= 10 * s) {
-						let n = Math.floor(s * 4 - 1) + s * 4 - 1;
+						let n = Math.floor((Math.random() * 4 + 3) * s);
 						this.addFlush(O(t), C, [e.name + "は、まわりのねつを　きゅうそくに", "うしない " + n + "　の　ダメージを　うけた。"]).addWait(30), e.status.hp -= n, e.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t));
 					} else e.stateFlag = A.UNCONSCIOUS, this.addFlush(O(t), w, [e.name + "は、まわりのねつを　きゅうそくに", "うしない　うごかなくなった。"]).addWait(30);
 					break;
@@ -2097,10 +2101,10 @@ var fe = [
 					e.status.type > 2 && e.status.hp < 10 * s ? (e.stateFlag |= A.WAIT, e.stateFlag &= ~A.SHIELD, this.addFlush(O(t), w, [e.name + "を　せいしんシールドで", "つつみこむのに　せいこうした。"]).addWait(30)) : this.addFlush(O(t), T, ["しかし " + e.name + "を　せいしんシールドで", "つつみこむのに　しっぱいした。"]).addWait(30);
 					break;
 				case 17:
-					e.status.type > 2 && e.status.hp < 10 * s ? (e.stateFlag |= A.MIRROR, e.stateFlag &= ~(A.SHIELD | A.WAIT), this.addFlush(O(t), w, [e.name + "に　" + d + "をかけるのに", "せいこうした。"]).addWait(30)) : this.addFlush(O(t), T, ["しかし " + e.name + "に　" + d + "をかけるのに", "しっぱいした。"]).addWait(30);
+					e.status.type > 2 && e.status.hp < 10 * s ? (e.stateFlag |= A.MIRROR, e.stateFlag &= ~(A.SHIELD | A.WAIT), this.addFlush(O(t), w, [e.name + "に　" + d + "をかけるのに", "せいこうした。"]).addWait(30)) : this.addFlush(O(t), T, ["しかし " + e.name + "に", d + "をかけるのに しっぱいした。"]).addWait(30);
 					break;
 				case 18:
-					e.status.type <= 1 && e.status.hp <= 6 * s && !(e.stateFlag & A.TELEPATHY) ? (e.stateFlag |= A.TELEPATHY, e.status.hp = Math.floor(e.status.hp / 2), this.addFlush(O(t), w, [e.name + "の　じゃくてんを　みつけるのに", "せいこうした。"]).addWait(30), e.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t))) : this.addFlush(O(t), T, ["しかし " + e.name + "の　じゃくてんを　みつけるのに", "しっぱいした。"]).addWait(30);
+					e.status.type <= 1 && e.status.hp <= 6 * s && !(e.stateFlag & A.TELEPATHY) ? (e.stateFlag |= A.TELEPATHY, e.status.hp = Math.floor(e.status.hp / 2), this.addFlush(O(t), w, [e.name + "の　じゃくてんを　みつけるのに", "せいこうした。"]).addWait(30), e.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t))) : this.addFlush(O(t), T, ["しかし " + e.name + "の　じゃくてんを", "みつけるのに しっぱいした。"]).addWait(30);
 					break;
 				case 21:
 					e.status.type !== 2 && e.status.hp < 20 * s - 10 && !(e.stateFlag & A.ATTACK_DOWN) ? (e.stateFlag |= A.ATTACK_DOWN, this.addFlush(O(t), w, [e.name + "は　こうげき力が　へった。"]).addWait(30)) : this.addFlush(O(t), T, [e.name + "の　こうげき力は　かわらなかった。"]).addWait(30);
@@ -2113,9 +2117,9 @@ var fe = [
 					break;
 				default:
 					{
-						let n = e.status.def * (100 - this.statusList[i].prof) / 100, r = 2, o = 1;
-						a === 1 ? (r = 4, o = 2) : a === 2 ? (r = 3, o = e.status.type === 0 ? 7 : 4) : a === 3 ? (r = 4, o = e.status.type === 3 ? 8 : 5) : a === 4 ? (r = 4, o = e.status.type === 2 ? 12 : 9) : a === 5 && (r = 4, o = e.status.type === 4 ? 15 : 12);
-						let c = Math.floor(Math.max(0, (Math.random() * r + o) * s - n));
+						let n = 2, r = 1;
+						a === 1 ? (n = 4, r = 2) : a === 2 ? (n = 3, r = e.status.type === 0 ? 7 : 4) : a === 3 ? (n = 4, r = e.status.type === 3 ? 8 : 5) : a === 4 ? (n = 4, r = e.status.type === 2 ? 12 : 9) : a === 5 && (n = 4, r = e.status.type === 4 ? 15 : 12);
+						let o = e.status.def * (1 - Math.min(1, this.statusList[i].prof * Math.random() / r / s)), c = Math.floor(Math.max(0, (Math.random() * n + r) * s - o));
 						c > 0 ? this.addFlush(O(t), C, [e.name + "は　" + c + "の　ダメージを", "うけた。"]).addWait(30) : this.addFlush(O(t), T, [e.name + "は　ダメージを　うけなかった。"]).addWait(30), e.status.hp -= c, e.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t));
 					}
 					break;
@@ -2133,18 +2137,18 @@ var fe = [
 				case 6:
 					if (e().status.hp <= s * 3) this.addMessage(t.base.name + "は　" + d + "に　せいこうした。"), this.addRunner((e) => (t.state = -1, this.drawPlayers(e, [r]), !1)).addWait(30);
 					else {
-						let e = [d + "は　あいてにじゃまされ　しっぱいした。"];
+						let e = [d + "は　あいてにじゃまされ", "しっぱいした。"];
 						this.warpPosition && (e.push("あなたは　" + d + "を　コントロール", "できなくなった。"), this.fightMode = 2), this.addMessage(e), this.addWait(30), this.command.player = void 0;
 					}
 					break;
 				case 10:
-					t.temp.state === k.SLEEP || t.base.state !== c.HEALTHY ? Math.random() * 4 < s ? (t.temp.state = k.NORMAL, t.base.state = c.HEALTHY, this.addFlush(D(r), S, t.base.name + "は、めざめた。")) : this.addFlush(D(r), S, "しかし、" + t.base.name + "は、めざめなかった。") : this.addFlush(D(r), T, t.base.name + "は、なにもかわらなかった。"), this.addWait(30);
+					t.temp.state & k.SLEEP || t.base.state !== c.HEALTHY ? Math.random() * 4 < s ? (t.temp.state &= ~k.SLEEP, t.base.state = c.HEALTHY, this.addFlush(D(r), S, t.base.name + "は、めざめた。")) : this.addFlush(D(r), S, "しかし、" + t.base.name + "は、めざめなかった。") : this.addFlush(D(r), T, t.base.name + "は、なにもかわらなかった。"), this.addWait(30);
 					break;
 				case 11:
 					{
 						let n = e();
 						if (n.status.hp >= 7 + s * 10) {
-							let e = [d + "は　あいてにじゃまされ　しっぱいした。"];
+							let e = [d + "は　あいてにじゃまされ", "しっぱいした。"];
 							this.warpPosition && (e.push("あなたは　" + d + "を　コントロール", "できなくなった。"), this.fightMode = 2), this.addMessage(e), this.addWait(30), this.command.player = void 0;
 						} else n.status.hp <= s * 10 ? (this.addMessage(t.base.name + "は　" + d + "に　せいこうした。"), this.addRunner(() => {
 							for (let e = 0; e < 4; e++) this.statusList[e].state > 0 && (this.statusList[e].state = -1);
@@ -2153,7 +2157,7 @@ var fe = [
 					}
 					break;
 				case 12:
-					t.temp.state === k.SPIRIT ? this.addFlush(D(r), S, "しかし　なにも　おきなかった。") : (t.temp.defBonus = 5 * s, t.temp.state = k.DEFENCE, this.addFlush(D(r), S, t.base.name + "は、ぼうぎょ力が　" + t.temp.defBonus + " ふえた。")), this.addWait(30);
+					t.temp.state & k.SPIRIT ? this.addFlush(D(r), S, "しかし　なにも　おきなかった。") : (t.temp.defBonus = 5 * s, t.temp.state |= k.DEFENCE, this.addFlush(D(r), S, t.base.name + "は、ぼうぎょ力が　" + t.temp.defBonus + " ふえた。")), this.addWait(30);
 					break;
 				case 13:
 					t.temp.defBonus = 5 * s, t.temp.state = k.SPIRIT, this.addFlush(D(r), S, [t.base.name + "は、せんとうのあいだじゅう", "ぼうぎょ力が　" + t.temp.defBonus + " ふえる。"]).addWait(30);
@@ -2229,19 +2233,19 @@ var fe = [
 				e--;
 			}
 			return t;
-		}, u = (e) => (t) => (e.base.hp <= 0 && (e.state = c.DEAD, e.base.state = c.DEAD, this.addMessage(e.base.name + "は　しんでしまった。")), !1);
+		}, u = (e) => (t) => (e.base.hp <= 0 && (e.state = c.DEAD, e.base.state = c.DEAD, this.addMessage(e.base.name + "は　しにました。"), this.drawPlayers(t, [])), !1);
 		if (n > 0 && t.status.hp < t.status.maxHP / 4 && Math.random() < n) {
 			this.addFlush(O(e), E, t.name + "は　${medecine.0}を　つかった。"), this.addFlush(O(e), S, t.name + "は　かいふくした。").addWait(30), t.status.hp = t.status.maxHP;
 			return;
 		} else if (r > 0 && Math.random() < r) {
 			this.addFlush(O(e), E, t.name + "は　${medecine.7}を　なげつけた。");
-			let n = l();
-			this.addFlush(D(n), w, t.name + "は　からだじゅうにさむけが　おそった。").addWait(30), this.statusList[n].base.state = c.SICK, this.statusList[n].state = c.SICK;
+			let n = l(), r = this.statusList[n];
+			this.addFlush(D(n), w, r.base.name + "は　からだじゅうにさむけが　おそった。").addWait(30), r.base.state = c.SICK, r.state = c.SICK;
 			return;
 		} else if (i > 0 && Math.random() < i) {
 			this.addFlush(O(e), E, t.name + "は　${medecine.2}を　なげつけた。");
-			let n = l();
-			this.addFlush(D(n), w, t.name + "は　からだじゅうにさむけが　おそった。").addWait(30), this.statusList[n].base.state = c.SICK, this.statusList[n].state = c.SICK;
+			let n = l(), r = this.statusList[n];
+			this.addFlush(D(n), w, r.base.name + "は　ねむってしまった。").addWait(30), r.temp.state |= k.SLEEP;
 			return;
 		} else if (a > 0 && Math.random() < a) {
 			let n = [
@@ -2259,7 +2263,9 @@ var fe = [
 				return;
 			}
 			let a = l(), o = this.statusList[a];
-			o.temp.state & (k.DEFENCE | k.SPIRIT) && (i -= o.temp.defBonus, o.temp.state &= ~k.DEFENCE), this.addRunner((e) => this.drawPlayers(e, [a])).addFlush(D(a), C, o.base.name + "は　" + i + "の　ダメージを　うけた。").addRunner((e) => (o.base.hp -= i, o.base.hp < 0 && (o.base.hp = 0), this.drawPlayers(e, [a]))).addWait(30).addRunner(u(o));
+			o.temp.state & (k.DEFENCE | k.SPIRIT) && (i -= o.temp.defBonus, o.temp.state &= ~k.DEFENCE);
+			let c = o.base.name + "は　" + i + "の　ダメージを　うけた。";
+			i <= 0 && (i = 0, c = o.base.name + "は　ダメージを　うけなかった。"), this.addRunner((e) => this.drawPlayers(e, [a])).addFlush(D(a), i > 0 ? C : T, c).addRunner((e) => (o.base.hp -= i, o.base.hp < 0 && (o.base.hp = 0), this.drawPlayers(e, [a]))).addWait(30).addRunner(u(o));
 			return;
 		} else if (o > 0 && Math.random() < o) {
 			let n = Math.max(0, Math.floor(Math.random() * 4) - 1);
@@ -2271,13 +2277,22 @@ var fe = [
 			else if (n === 1) {
 				let e = l(), t = this.statusList[e];
 				this.addRunner((t) => this.drawPlayers(t, [e])).addFlush(D(e), w, [t.base.name + "の　じゃくてんを　みつけるのに", "せいこうした。"]).addRunner((n) => (t.base.hp = Math.floor(t.base.hp / 2), this.drawPlayers(n, [e]))).addWait(30).addRunner(u(t));
+			} else {
+				let e = l(), t = this.statusList[e];
+				t.state = c.UNCONSCIOUS, t.base.state = c.UNCONSCIOUS, this.addRunner((t) => this.drawPlayers(t, [e])).addFlush(D(e), w, [t.base.name + "は　きぜつした。"]).addWait(0);
 			}
 			return;
 		}
-		let d = l(), f = this.statusList[d], p = Math.ceil(t.status.attack * (Math.random() / 4 + 1)), ee = f.def;
-		t.stateFlag & A.ATTACK_DOWN && (p = Math.floor(p / 2)), f.base.guard >= 0 && (ee += v[f.base.guard].guard);
-		let m = p - ee;
-		f.temp.state & (k.DEFENCE | k.SPIRIT) && (m -= f.temp.defBonus, f.temp.state &= ~k.DEFENCE), this.addFlush(O(e), E, f.base.name + "に　こうげきをした。").addRunner((e) => this.drawPlayers(e, [d])), m > 0 ? this.addFlush(D(d), C, "そして " + m + "の　ダメージを　あたえた!").addRunner((e) => (f.base.hp -= m, f.base.hp < 0 && (f.base.hp = 0), this.drawPlayers(e, [d]))).addWait(30).addRunner(u(f)) : this.addFlush(D(d), T, "しかし　ダメージを　うけなかった。").addWait(30);
+		let d = Math.ceil(t.status.attack * (Math.random() / 4 + 1));
+		if (t.stateFlag & A.ATTACK_DOWN && (d = Math.floor(d / 2)), s >= 0) {
+			let t = this.enemyList[s], n = t.status.def, r = d - n;
+			this.addFlush(O(e), E, t.name + "に　こうげきをした。"), r > 0 ? (this.addFlush(O(s), C, "そして " + r + "の　ダメージを　あたえた!").addWait(30), t.status.hp -= r, t.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, s))) : this.addFlush(O(s), T, "しかし　ダメージを　うけなかった。").addWait(30);
+			return;
+		}
+		let f = l(), p = this.statusList[f], ee = p.def;
+		p.base.guard >= 0 && (ee += v[p.base.guard].guard);
+		let m = d - ee;
+		p.temp.state & (k.DEFENCE | k.SPIRIT) && (m -= p.temp.defBonus, p.temp.state &= ~k.DEFENCE), this.addFlush(O(e), E, p.base.name + "に　こうげきをした。").addRunner((e) => this.drawPlayers(e, [f])), m > 0 ? this.addFlush(D(f), C, "そして " + m + "の　ダメージを　あたえた!").addRunner((e) => (p.base.hp -= m, p.base.hp < 0 && (p.base.hp = 0), this.drawPlayers(e, [f]))).addWait(30).addRunner(u(p)) : this.addFlush(D(f), T, "しかし　ダメージを　うけなかった。").addWait(30);
 	}
 	addRunner(e) {
 		return this.runner.stock.push(e), this;
@@ -2293,7 +2308,7 @@ var fe = [
 			}
 			t.length > 0 && this.addMessage(t);
 		} else this.addMessage("てきは　いなくなった。");
-		else this.statusList.find((e) => e.base.state > 0) ? this.addMessage("せんとうから　りだつした。") : this.addMessage(["ぜんめつした..."]);
+		else this.statusList.find((e) => e.base.state > 0) ? this.addMessage("せんとうから　にげだした。") : this.addMessage(["せんとうに　やぶれて　ぜんめつした..."]);
 		this.command.player = void 0, this.fightMode = 1;
 	}
 	onUpdate(e, t) {
@@ -7713,12 +7728,29 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 					}
 				},
 				telepathy: {
-					type: "message",
-					message: [
-						"けいびへいの　もっていた",
-						"たんちそうちがはたらいた。",
-						"あなたは　でんげきを　くらった１１"
-					]
+					type: "condition",
+					check: (e) => {
+						let t = l.players[l.selectPlayer];
+						t.hp -= 20, t.hp < 0 && (t.hp = 0);
+						let n = [
+							"けいびへいの　もっていた",
+							"たんちそうちがはたらいた。",
+							"あなたは　でんげきを　くらった!!"
+						];
+						return t.hp <= 0 ? {
+							type: "sequence",
+							list: [{
+								type: "message",
+								message: n
+							}, {
+								type: "proc",
+								proc: (e) => (e.addMessage(["", t.name + "は　しんでしまった。"]), t.state = c.DEAD, e.getEvent().setMainPerson(l.selectPlayer), !1)
+							}]
+						} : {
+							type: "message",
+							message: n
+						};
+					}
 				}
 			}
 		},
@@ -7744,7 +7776,7 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 							"けいびしつに　まだとじこっめられているはずよ。",
 							"",
 							"けいびしつに　はいるには、",
-							"${item.1}がひつようよ。",
+							"${item.2}がひつようよ。",
 							"もしもっていないなら　アーサに　あってみて。"
 						]
 					}) : {
@@ -7761,11 +7793,11 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 		{
 			chara: {
 				chara: "male2",
-				x: 22,
+				x: 21,
 				y: 16,
 				area: {
-					x1: 22,
-					x2: 23,
+					x1: 20,
+					x2: 21,
 					y1: 16,
 					y2: 19
 				}
@@ -7784,11 +7816,11 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 		{
 			chara: {
 				chara: "general",
-				x: 28,
+				x: 29,
 				y: 16,
 				area: {
-					x1: 27,
-					x2: 28,
+					x1: 28,
+					x2: 29,
 					y1: 15,
 					y2: 17
 				}
@@ -7800,7 +7832,11 @@ var Tt = "33333333103333333322222310333333\n32222233003322222327774300322223\n32
 				},
 				telepathy: {
 					type: "message",
-					message: ["サイキックの　ひとたちは、アークCITY とのいりぐちのうみを、", "わざとおせんした！"]
+					message: [
+						"サイキックの　ひとたちは、",
+						"アークCITY とのいりぐちのうみを、",
+						"わざとおせんした！"
+					]
 				}
 			}
 		},
@@ -9119,7 +9155,7 @@ q("map19", (e, t) => {
 				x: 14,
 				y: 17
 			}
-		} : null;
+		} : ((e < 0 || e >= 48 || t < 0 || t >= 45) && n.movePlayer(n.getPlayer().getDir() ^ 2), null);
 	} });
 	return P(n, Zt), n;
 }, {
@@ -9137,12 +9173,12 @@ var Qt = "00000000000000000000000000000000\n04122222222222222222222233222330\n01
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		2,
@@ -9231,12 +9267,12 @@ var tn = "00000000000000000000000000000000\n01111333322111111111111111111110\n01
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		2,
@@ -9325,12 +9361,12 @@ var an = "0000000000000000\n0111111111111110\n0141111111111110\n0111000000000010
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		2,
@@ -9418,12 +9454,12 @@ var cn = "0000000000000000\n0111111111111110\n0100000000000010\n0101111111111010
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		2,
@@ -9512,12 +9548,12 @@ var dn = "00000000000000000000000000000000\n01111111111111111111111111111110\n01
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		3,
@@ -9606,12 +9642,12 @@ var mn = "0000000000000000\n0111150111112220\n0100000100000020\n0102221101111020
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		3,
@@ -9700,12 +9736,12 @@ var _n = "0000000000000000\n0111111111111140\n0133333333333310\n0130011111100310
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		3,
@@ -9794,12 +9830,12 @@ var bn = "00000000000000000000000000000000\n01111111111111000133222101111110\n01
 	1: [
 		2,
 		196,
-		0
+		X.ENEMY
 	],
 	2: [
 		1,
 		180,
-		X.SHIELD * 6
+		X.SHIELD * 6 | X.ENEMY
 	],
 	3: [
 		3,
