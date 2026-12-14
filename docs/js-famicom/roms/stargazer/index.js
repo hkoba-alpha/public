@@ -1528,7 +1528,7 @@ var k = {
 			if (e[t] >= 100) {
 				i = 3;
 				let e = this.enemyList[t].status;
-				e.maxHP *= 2, e.hp *= 2, e.attack *= 2, e.def *= 2, e.exp *= 2, e.gold *= 2;
+				e.maxHP *= 2, e.hp *= 2, e.attack *= 2, e.def *= 2, e.exp *= 2, e.gold *= 2, this.enemyList[t].name += "S";
 			}
 			for (let e = 0; e < 3; e++) this.palette[r * 4 + e + 1] = n.palette[i + e];
 		}
@@ -3319,11 +3319,15 @@ var G = class {
 	value = 0;
 	targetNpc;
 	finishListener = [];
+	selectListener;
 	constructor(e) {
 		this.event = e;
 	}
 	addFinishListener(e) {
 		this.finishListener.push(e);
+	}
+	setSelectListener(e) {
+		this.selectListener = e;
 	}
 	setTargetNpc(e) {
 		this.targetNpc = e;
@@ -3433,7 +3437,7 @@ var G = class {
 			for (let e of this.finishListener) e(this.event);
 			return !1;
 		}
-		if (this.stepRunner.length > 0) {
+		if (this.selectListener && n.isPush(e.SELECT) && this.selectListener(this.event), this.stepRunner.length > 0) {
 			let e = this.stepRunner.length - 1, r = this.stepRunner[e].proc(t, n, this.stepRunner[e].time);
 			e < this.stepRunner.length && (this.stepRunner[e].time++, r || this.stepRunner.splice(e, 1));
 		} else n.isPush(e.A | e.B | e.UP | e.LEFT | e.RIGHT | e.DOWN) && (this.finishFlag = !0);
@@ -3564,7 +3568,9 @@ var G = class {
 		});
 		a.setText(4, 3, "からだ: " + e[n.state]), a.setText(4, 5, "レベル:" + n.level.toString().padStart(5, " ")), a.setText(3, 7, "ヒット力:" + t.hp.toString().padStart(5, " ")), a.setText(1, 9, "MAXヒット:" + n.maxHP.toString().padStart(5, " ")), a.setText(3, 11, "サイコ力:" + t.mp.toString().padStart(5, " ")), a.setText(1, 13, "MAXサイコ:" + n.maxMP.toString().padStart(5, " ")), a.setText(2, 15, "ぼうぎょ力:" + n.def.toString().padStart(5, " ")), a.setText(3, 17, "すばやさ:" + n.agi.toString().padStart(5, " ")), a.setText(1, 19, "じゅくれんど:" + n.prof.toString().padStart(5, " ")), a.setText(2, 21, "けいけんち:" + t.exp.toString().padStart(5, " ")), a.setText(3, 23, "NEXT:" + n.next.toString().padStart(5, " ")), this.manager.openStatus(r, () => {
 			this.manager.openStatus(i, () => {
-				this.manager.openStatus(a, () => this.manager.clearRunner());
+				this.manager.openStatus(a, () => this.manager.clearRunner()), this.manager.setSelectListener((e) => {
+					e.getField().removeWindow(r), e.getField().removeWindow(i), e.getField().removeWindow(a), e.setMainPerson(f()), this.makeStatusWindow();
+				});
 			});
 		});
 	}
@@ -3617,7 +3623,9 @@ var G = class {
 		});
 	}
 	init(e) {
-		this.manager = new G(e);
+		this.manager = new G(e), this.manager.setSelectListener((e) => {
+			e.setMainPerson(f());
+		});
 		let t = new Z(2, 2, 12, 8, {
 			x: 2,
 			label: "COMMAND"
