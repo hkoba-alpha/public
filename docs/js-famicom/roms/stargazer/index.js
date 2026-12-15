@@ -54,7 +54,10 @@ var c = {
 	UNCONSCIOUS: 3
 }, l;
 function u(e) {
-	l = JSON.parse(JSON.stringify(e || d));
+	l = {
+		...JSON.parse(JSON.stringify(d)),
+		...JSON.parse(JSON.stringify(e || d))
+	};
 }
 var d = {
 	env: { name: a[0] },
@@ -139,6 +142,11 @@ var d = {
 			y: 0
 		}
 	],
+	setting: {
+		messageSpeed: 2,
+		battleSpeed: 2,
+		dashMode: 0
+	},
 	temp: {}
 };
 function f() {
@@ -1489,8 +1497,9 @@ var k = {
 		levelUp: 0
 	};
 	warpPosition;
+	messageSpeed = 2;
 	constructor(e, t) {
-		this.warpPosition = t, this.message = new Z(2, 10, 28, 10), this.palette = [...fe], this.enemyList = [
+		this.warpPosition = t, this.messageSpeed = l.setting.battleSpeed, this.message = new Z(2, 10, 28, 10), this.palette = [...fe], this.enemyList = [
 			null,
 			null,
 			null,
@@ -1916,13 +1925,11 @@ var k = {
 			return;
 		}
 		if (this.command.enemy) {
-			let n = this.selectEnemy(e, t);
-			n >= 0 && (console.log("Enemy Select", n), this.applyPlayerCommand(e));
+			this.selectEnemy(e, t) >= 0 && this.applyPlayerCommand(e);
 			return;
 		}
 		if (this.command.party) {
-			let n = this.selectParty(e, t);
-			n >= 0 && (console.log("Player Select", n), this.applyPlayerCommand(e));
+			this.selectParty(e, t) >= 0 && this.applyPlayerCommand(e);
 			return;
 		}
 		if (this.command.esp) {
@@ -1979,7 +1986,7 @@ var k = {
 		let r = -1;
 		this.command.party && (r = this.command.party.index);
 		let i = this.command.player.players[this.command.player.index], a = -1, o = -1, s = 0;
-		this.command.submenu && (this.command.esp ? (a = this.statusList[i].espList[this.command.submenu.index] - 1, l.players[i].mp -= this.command.esp.level * this.command.esp.cost, s = this.command.esp.level) : l.medicineList = l.medicineList.filter((e, t) => !(t === this.command.submenu.index && (o = e.id, e.count--, e.count <= 0)))), console.log(r, t, a, o);
+		this.command.submenu && (this.command.esp ? (a = this.statusList[i].espList[this.command.submenu.index] - 1, l.players[i].mp -= this.command.esp.level * this.command.esp.cost, s = this.command.esp.level) : l.medicineList = l.medicineList.filter((e, t) => !(t === this.command.submenu.index && (o = e.id, e.count--, e.count <= 0))));
 		let u = this.turnList.findIndex((e) => e.index === i);
 		if (u >= 0 && this.turnList.splice(u, 1), this.command.player = void 0, this.command.submenu = void 0, this.command.enemy = void 0, this.command.party = void 0, this.command.esp = void 0, this.clearMessage(), this.statusList[i].temp.state & k.SLEEP) {
 			this.addMessage(this.statusList[i].base.name + "は、ねむっている。"), this.addWait(30);
@@ -1988,7 +1995,7 @@ var k = {
 			this.addMessage(this.statusList[i].base.name + "は、きぜつしている。"), this.addWait(30);
 			return;
 		} else if (n === 4) {
-			this.addRunner(() => (this.addMessage(this.statusList[i].base.name + "は　にげだした!"), !1)).addWait(30).addRunner((e) => {
+			this.addFlush(D(i), E, this.statusList[i].base.name + "は　にげだした!").addWait(30).addRunner((e) => {
 				let t = 0;
 				this.statusList[i].temp.escapeCount++;
 				for (let e of this.enemyList) e && e.status.hp > t && (t = e.status.hp);
@@ -2000,7 +2007,7 @@ var k = {
 			return;
 		} else if (n === 2) {
 			let e = this.statusList[i];
-			e.temp.defBonus = Math.floor(e.def * 1.5), this.addMessage(l.players[i].name + "は、　みがまえた。"), this.statusList[i].temp.state = k.DEFENCE;
+			e.temp.defBonus = Math.floor(e.def * 1.5), this.addFlush(D(i), E, l.players[i].name + "は、　みがまえた。").addWait(30), this.statusList[i].temp.state = k.DEFENCE;
 			return;
 		}
 		if (o >= 0) {
@@ -2050,7 +2057,7 @@ var k = {
 				case 7:
 					{
 						let t = [this.statusList[r].base.name, "からだじゅうに　さむけがおそった。"];
-						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addFlush(D(r), w, t).addWait(30), this.statusList[r].state = c.SICK, this.statusList[r].base.state = c.SICK;
+						i === r ? t[0] += "は " + e + "を　のむと" : t[0] += "に " + e + "を　のませると", this.addFlush(D(r), w, t).addWait(30), this.statusList[r].state = c.SICK, this.statusList[r].base.state = c.SICK, n = !1;
 					}
 					break;
 				case 8:
@@ -2087,11 +2094,11 @@ var k = {
 				}
 				r = Math.floor(r);
 			}
-			n.stateFlag & A.SHIELD && (r = 0), this.addMessage([l.players[i].name + "の　こうげき！"]), r > 0 ? (this.addFlush(O(t), C, n.name + "に " + r + "のダメージ！").addWait(30), n.status.hp -= r, n.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t))) : this.addFlush(O(t), T, n.name + "に ダメージを　あたえられない。").addWait(30);
+			n.stateFlag & A.SHIELD && (r = 0), this.addFlush(D(i), E, l.players[i].name + "の　こうげき！"), r > 0 ? (this.addFlush(O(t), C, n.name + "に " + r + "のダメージ！").addWait(30), n.status.hp -= r, n.status.hp <= 0 && this.addRunner((e) => this.killEnemy(e, t))) : this.addFlush(O(t), T, n.name + "に ダメージを　あたえられない。").addWait(30);
 			return;
 		}
 		let d = h[a].name;
-		if (this.addMessage(l.players[i].name + "　は、" + d + "を　つかった。"), t >= 0) {
+		if (this.addFlush(D(i), E, l.players[i].name + "　は、" + d + "を　つかった。"), t >= 0) {
 			let e = this.enemyList[t];
 			switch (a) {
 				case 7:
@@ -2154,10 +2161,10 @@ var k = {
 			}, t = this.statusList[r];
 			switch (a) {
 				case 6:
-					if (e().status.hp <= s * 3) this.addMessage(t.base.name + "は　" + d + "に　せいこうした。"), this.addRunner((e) => (t.state = -1, this.drawPlayers(e, [r]), !1)).addWait(30);
+					if (e().status.hp <= s * 3) this.addFlush(D(r), E, t.base.name + "は　" + d + "に　せいこうした。").addRunner((e) => (t.state = -1, this.drawPlayers(e, [r]), !1)).addRunner((e) => (this.drawPlayers(e, [r]), !1)).addWait(30);
 					else {
 						let e = [d + "は　あいてにじゃまされ", "しっぱいした。"];
-						this.warpPosition && (e.push("あなたは　" + d + "を　コントロール", "できなくなった。"), this.fightMode = 2), this.addMessage(e), this.addWait(30), this.command.player = void 0;
+						this.warpPosition && (e.push("あなたは　" + d + "を　コントロール", "できなくなった。"), this.fightMode = 2), this.addFlush(D(r), T, e).addWait(30), this.command.player = void 0;
 					}
 					break;
 				case 10:
@@ -2168,11 +2175,17 @@ var k = {
 						let n = e();
 						if (n.status.hp >= 7 + s * 10) {
 							let e = [d + "は　あいてにじゃまされ", "しっぱいした。"];
-							this.warpPosition && (e.push("あなたは　" + d + "を　コントロール", "できなくなった。"), this.fightMode = 2), this.addMessage(e), this.addWait(30), this.command.player = void 0;
-						} else n.status.hp <= s * 10 ? (this.addMessage(t.base.name + "は　" + d + "に　せいこうした。"), this.addRunner(() => {
+							this.warpPosition && (e.push("あなたは　" + d + "を　コントロール", "できなくなった。"), this.fightMode = 2), this.addRunner(() => (this.addMessage(e), !1)).addWait(30), this.command.player = void 0;
+						} else n.status.hp <= s * 10 ? this.addRunner(() => {
+							this.addMessage(t.base.name + "は　" + d + "に　せいこうした。");
 							for (let e = 0; e < 4; e++) this.statusList[e].state > 0 && (this.statusList[e].state = -1);
 							return !1;
-						}).addWait(30)) : (this.addMessage(t.base.name + "は　" + d + "に　しっぱいした。"), this.addWait(30));
+						}).addRunner((e) => (this.drawPlayers(e, [
+							0,
+							1,
+							2,
+							3
+						]), !1)).addWait(30) : this.addRunner(() => (this.addMessage(t.base.name + "は　" + d + "に　しっぱいした。"), !1)).addWait(30);
 					}
 					break;
 				case 12:
@@ -2182,7 +2195,7 @@ var k = {
 					t.temp.defBonus = 5 * s, t.temp.state = k.SPIRIT, this.addFlush(D(r), S, [t.base.name + "は、せんとうのあいだじゅう", "ぼうぎょ力が　" + t.temp.defBonus + " ふえる。"]).addWait(30);
 					break;
 				case 19:
-					e().status.hp < s * 10 ? (this.addMessage(d + "は　せいこうした。"), this.command.wait = !0, this.makeTurn()) : (this.addMessage(d + "は　しっぱいした。"), this.addWait(30));
+					e().status.hp < s * 10 ? this.addRunner(() => (this.addMessage(d + "は　せいこうした。"), this.command.wait = !0, this.makeTurn(), !1)) : this.addRunner(() => (this.addMessage(d + "は　しっぱいした。"), !1)).addWait(30);
 					break;
 				case 20:
 					this.addRunner((e) => this.drawPlayers(e, [r])).addFlush(D(r), S, t.base.name + "は、ヒット力が " + 60 * s + "　ふえた。").addRunner((e) => (t.base.hp = Math.min(t.maxHP, t.base.hp + 60 * s), this.drawPlayers(e, [r]))).addWait(30);
@@ -2204,7 +2217,7 @@ var k = {
 	doEnemy() {
 		let e = this.turnList.splice(0, 1)[0].index, t = this.enemyList[e];
 		if (!t) return;
-		console.log(t.name, t.status), this.clearMessage();
+		this.clearMessage();
 		let n = 0, r = 0, i = 0, a = 0, o = 0, s = -1;
 		switch (t.status.pattern) {
 			case 1:
@@ -2333,7 +2346,7 @@ var k = {
 	onUpdate(e, t) {
 		if (this.runner.current && (this.runner.current(e.ppu) || (this.runner.current = void 0)), this.currentMessage) {
 			this.currentMessage.frame++;
-			let t = this.currentMessage.frame >> 1;
+			let t = this.messageSpeed > 0 ? Math.floor(this.currentMessage.frame / this.messageSpeed) : this.currentMessage.message.length;
 			t > 0 && (this.message.setText(2, this.stockMessage.row, this.currentMessage.message.substring(0, t)), t >= this.currentMessage.message.length && (this.currentMessage = void 0)), this.drawMessage(e.ppu);
 			return;
 		} else if (this.stockMessage.message.length > 0) {
@@ -3423,8 +3436,9 @@ var G = class {
 		if (this.message) {
 			if (this.message.current) {
 				if (this.message.current.frame++, this.message.current.message) {
-					let e = this.message.current.frame >> 1;
-					e > this.message.current.message.length ? this.message.current = void 0 : this.message.window.setText(2, this.message.row, this.message.current.message.substring(0, e));
+					l.setting.messageSpeed === 0 && (this.message.current.frame = Math.max(this.message.current.frame, this.message.current.message.length));
+					let e = this.message.current.frame;
+					l.setting.messageSpeed > 1 && (e = Math.floor(e / l.setting.messageSpeed)), e > this.message.current.message.length ? this.message.current = void 0 : this.message.window.setText(2, this.message.row, this.message.current.message.substring(0, e));
 				} else n.isPush(e.A) ? (this.message.window.setText(13, this.message.row, " "), this.message.row -= 2, this.message.current = void 0) : this.message.window.setText(13, this.message.row, this.message.current.frame & 8 ? " " : "~");
 				return r.getField().redrawWindow(this.message.window), !0;
 			} else if (this.message.stock.length > 0) return this.message.row > 6 ? (this.message.window.scroll(), this.message.row--) : (this.message.current = {
@@ -3622,6 +3636,93 @@ var G = class {
 			selected: (e, n) => (e.cancelCommand(t), e.getEvent().setSaveIndex(n), e.clearRunner(), e.addMessage("データを　セーブしました。"), !1)
 		});
 	}
+	makeDashMenu() {
+		let e = new Z(18, 4, 12, 8);
+		e.setText(1, 2, "ダッシュモード"), this.manager.openCommand({
+			window: e,
+			index: l.setting.dashMode,
+			commands: [{
+				x: 2,
+				y: 4,
+				label: "あるく:Bはしる"
+			}, {
+				x: 2,
+				y: 6,
+				label: "はしる:Bあるく"
+			}],
+			selected: (t, n) => (l.setting.dashMode = n, t.cancelCommand(e), !1),
+			canceled: (t) => {
+				t.cancelCommand(e);
+			}
+		});
+	}
+	makeMessageSpeedMenu(e, t) {
+		let n = new Z(18, 4, 10, 12);
+		n.setText(1, 2, "ひょうじそくど"), this.manager.openCommand({
+			window: n,
+			index: e,
+			commands: [
+				{
+					x: 2,
+					y: 4,
+					label: "いっしゅん"
+				},
+				{
+					x: 2,
+					y: 6,
+					label: "はやい"
+				},
+				{
+					x: 2,
+					y: 8,
+					label: "ふつう"
+				},
+				{
+					x: 2,
+					y: 10,
+					label: "おそい"
+				}
+			],
+			selected: (e, r) => (t(r), e.cancelCommand(n), !1),
+			canceled: (e) => {
+				e.cancelCommand(n);
+			}
+		});
+	}
+	makeSettingMenu() {
+		let e = new Z(10, 4, 8, 8, {
+			x: 2,
+			label: "せってい"
+		});
+		this.manager.openCommand({
+			window: e,
+			commands: [
+				{
+					x: 2,
+					y: 2,
+					label: "メッセージ"
+				},
+				{
+					x: 2,
+					y: 4,
+					label: "せんとう"
+				},
+				{
+					x: 2,
+					y: 6,
+					label: "ダッシュ"
+				}
+			],
+			selected: (e, t) => (t === 0 ? this.makeMessageSpeedMenu(l.setting.messageSpeed, (e) => {
+				l.setting.messageSpeed = e;
+			}) : t === 1 ? this.makeMessageSpeedMenu(l.setting.battleSpeed, (e) => {
+				l.setting.battleSpeed = e;
+			}) : this.makeDashMenu(), !0),
+			canceled: (t) => {
+				t.cancelCommand(e);
+			}
+		});
+	}
 	init(e) {
 		this.manager = new G(e), this.manager.setSelectListener((e) => {
 			e.setMainPerson(f());
@@ -3667,7 +3768,7 @@ var G = class {
 			selected: (t, n) => {
 				if (n === 0) this.talk(e) || this.manager.addMessage("だれも　いません。");
 				else if (n === 1) {
-					let t = new Z(2, 4, 8, 10, {
+					let t = new Z(2, 4, 8, 12, {
 						x: 2,
 						label: "ESP"
 					});
@@ -3693,6 +3794,11 @@ var G = class {
 								x: 2,
 								y: 8,
 								label: "SAVE"
+							},
+							{
+								x: 2,
+								y: 10,
+								label: "せってい"
 							}
 						],
 						selected: (t, n) => {
@@ -3728,6 +3834,7 @@ var G = class {
 							else if (n === 2) {
 								if (l.selectPlayer === 3) return t.clearRunner(), this.telepathy(e) || t.addMessage("だれも　いません。"), !0;
 							} else if (n === 3) return this.makeSaveCommand(), !0;
+							else if (n === 4) return this.makeSettingMenu(), !0;
 							return t.addMessage("あなたは　つかえません。"), !0;
 						},
 						canceled(e) {
@@ -4041,14 +4148,14 @@ var Ee = class {
 		]), this.playerPos = {
 			x: t * 16,
 			y: n * 16,
-			dir: 0
+			dir: 0,
+			speed: 1
 		}, this.field.addSprite(this.player), this.commandRunner = new xe(), this.setMainPerson(l.selectPlayer);
 	}
 	setCommandMessage(e) {
 		this.commandMessage = e;
 	}
 	setMainPerson(e) {
-		console.log("player", e);
 		let t = [
 			8,
 			0,
@@ -4115,14 +4222,14 @@ var Ee = class {
 						}), !1)
 					}]
 				}
-			})), t >= 0 && this.movePlayer(t);
+			})), t >= 0 && (n.isDown(e.B) ? this.playerPos.speed = 2 - l.setting.dashMode : this.playerPos.speed = 1 + l.setting.dashMode, this.movePlayer(t));
 		}
 		if (!this.pauseFlag) {
 			for (let e of this.npcList) e.move && (e.sprite.x += e.move.dx, e.sprite.y += e.move.dy, e.move.count--, e.move.count <= 0 && (e.move = void 0, e.wait = 128));
 			if (!this.eventRunner || this.playerPos.move) {
 				if (this.frameCount++, this.frameCount & 15) this.player.setDir(this.player.getDir() & 4 | this.playerPos.dir);
 				else {
-					this.player.setDir((this.player.getDir() ^ 4) & 4 | this.playerPos.dir);
+					this.playerPos.move || this.player.setDir((this.player.getDir() ^ 4) & 4 | this.playerPos.dir);
 					for (let e of this.npcList) e.sprite.setDir(e.sprite.getDir() ^ 4);
 				}
 				let e = this.playerPos.x, t = this.playerPos.y;
@@ -4141,7 +4248,8 @@ var Ee = class {
 			}
 		}
 		if (this.playerPos.move) {
-			if (this.playerPos.x += this.playerPos.move.dx, this.playerPos.y += this.playerPos.move.dy, this.playerPos.move.count--, this.playerPos.move.jump && (this.playerPos.move.jump.height -= this.playerPos.move.jump.speed, this.playerPos.move.jump.speed++), this.playerPos.move.damage > 0 && this.playerPos.move.count === 2) for (let e = 1; e < 16; e++) e & 3 && t.getPalette().write(e, 22);
+			if (this.playerPos.x += this.playerPos.move.dx * this.playerPos.speed, this.playerPos.y += this.playerPos.move.dy * this.playerPos.speed, this.playerPos.move.count -= this.playerPos.speed, this.playerPos.move.jump) for (let e = 0; e < this.playerPos.speed; e++) this.playerPos.move.jump.height -= this.playerPos.move.jump.speed, this.playerPos.move.jump.speed++;
+			if (this.playerPos.move.damage > 0 && this.playerPos.move.count === 2) for (let e = 1; e < 16; e++) e & 3 && t.getPalette().write(e, 22);
 			if (this.playerPos.move.count <= 0) {
 				if (this.playerPos.move.damage > 0) {
 					t.getPalette().writeBytes(0, new Uint8Array(this.field.getPattern().palette));
@@ -4227,7 +4335,7 @@ var Ee = class {
 			dx: t,
 			dy: n,
 			damage: 0
-		}, o > 1 && (this.playerPos.move.count *= o, this.playerPos.move.jump = {
+		}, this.player.setDir(this.player.getDir() & 4 ^ 4 | this.playerPos.dir), o > 1 && (this.playerPos.move.count *= o, this.playerPos.move.jump = {
 			height: 0,
 			scale: o * 8,
 			speed: -o * 8
@@ -5964,20 +6072,17 @@ q("map02", (e, t) => {
 		id: 2
 	} }), i = new K(n, e, t).setMapEvent({ checkEvent(e, t, n) {
 		let i = r.checkEvent(e, t, n);
-		if (i) return {
+		return i ? {
 			type: "event",
 			value: i
-		};
-		if (e < 0 || e >= 32 || t < 0 || t >= 30) return {
+		} : e < 0 || e >= 32 || t < 0 || t >= 30 ? {
 			type: "map",
 			value: {
 				name: "map06",
 				x: 13,
 				y: 7
 			}
-		};
-		let a = n.getField().getBlock(e, t);
-		return a.flag === 5 && console.log(a), null;
+		} : null;
 	} });
 	return P(i, Qe), i;
 }, {
