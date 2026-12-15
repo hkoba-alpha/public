@@ -2463,6 +2463,7 @@ var k = {
 	}
 	onResume(e, t) {
 		if (!(t && t instanceof M) && (this.event.setMainPerson(l.selectPlayer), this.onEnter(e, t), t && t instanceof pe)) {
+			p();
 			let e = t.getWarpPosition();
 			e && this.event.execEvent({
 				type: "map",
