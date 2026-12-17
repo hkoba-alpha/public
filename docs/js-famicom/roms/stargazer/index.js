@@ -796,9 +796,10 @@ function b(e) {
 var x = [];
 async function ne(e) {
 	x = [];
-	for (let t = 0; t < 5; t++) {
-		let n = await e.getSaveData("SAVE" + t);
-		x.push(n || null);
+	let t = "";
+	for (let n = 0; n < 5; n++) {
+		let r = await e.getSaveData("SAVE" + n);
+		x.push(r || null), r && r.time > t && (t = r.time, o = n);
 	}
 	return x;
 }
@@ -4817,6 +4818,7 @@ var Z = class {
 		});
 		this.command.openCommand({
 			window: a,
+			index: o,
 			commands: i.map((e, t) => {
 				let n = {
 					x: 2,
